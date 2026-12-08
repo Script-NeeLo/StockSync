@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="StockSync. Локальная панель синхронизации запасов.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>StockSync · Остатки</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержимому</a>
+  <aside class="sidebar" aria-label="Рабочая область">
+    <a class="brand" href="#overview"><span class="brand-mark" data-icon="brand"></span>StockSync</a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#overview" data-page="overview" aria-current="page"><span data-icon="grid"></span>Обзор</a>
+      <a href="#catalog" data-page="catalog"><span data-icon="box"></span>Каталог</a>
+      <a href="#history" data-page="history"><span data-icon="history"></span>История</a>
+    </nav>
+    <div class="workspace"><span class="workspace-icon" data-icon="database"></span>
+      <div><strong>Локальный демостенд</strong><small>Вымышленные данные</small></div>
+    </div>
+  </aside>
+  <div class="shell">
+    <header class="topbar">
+      <div class="breadcrumbs">Рабочая область <span data-icon="chevron"></span> <b id="crumb">Обзор</b></div>
+      <span class="local-status"><i></i> Симулятор</span>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="heading">
+        <div><h1 id="page-title">Синхронизация остатков</h1><p id="subtitle">Склад и маркетплейс · контроль наличия</p></div>
+        <div class="actions">
+          <button type="button" class="button secondary" id="scenarios"><span data-icon="sliders"></span>Сценарии</button>
+          <button type="button" class="button primary" id="sync"><span data-icon="sync"></span><span id="sync-label">Синхронизировать</span></button>
+        </div>
+      </div>
+      <p class="feedback" id="feedback" role="status" hidden></p>
+      <div id="content"><p class="empty">Загрузка остатков…</p></div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header"><h2 id="dialog-title"></h2>
+      <form method="dialog"><button class="icon-button" aria-label="Закрыть" data-icon="close"></button></form>
+    </div>
+    <div class="dialog-body" id="dialog-body"></div>
+  </dialog>
+</body>
+</html>
