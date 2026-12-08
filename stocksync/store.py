@@ -1,5 +1,6 @@
 import json
 import sqlite3
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -34,17 +35,29 @@ CREATE TABLE IF NOT EXISTS applied (
 
 
 class Store:
-    def __init__(self, path):
+    def __init__(self, path=None, *, history_limit=None):
         self.path = path
-        path.parent.mkdir(parents=True, exist_ok=True)
+        self.history_limit = history_limit
+        self.memory = None
+        self.memory_lock = threading.Lock()
+        if path is None:
+            self.memory = sqlite3.connect(":memory:", check_same_thread=False)
+            self.memory.row_factory = sqlite3.Row
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
         with self.session() as db:
-            db.execute("PRAGMA journal_mode=WAL")
+            if self.memory is None:
+                db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
             if not db.execute("SELECT 1 FROM stock LIMIT 1").fetchone():
                 self.seed(db, "normal")
 
     @contextmanager
     def session(self):
+        if self.memory is not None:
+            with self.memory_lock, self.memory:
+                yield self.memory
+            return
         db = sqlite3.connect(self.path, timeout=5)
         db.row_factory = sqlite3.Row
         try:
@@ -52,6 +65,11 @@ class Store:
                 yield db
         finally:
             db.close()
+
+    def close(self):
+        if self.memory is not None:
+            with self.memory_lock:
+                self.memory.close()
 
     @staticmethod
     def seed(db, scenario):
@@ -70,6 +88,13 @@ class Store:
             db.execute("""INSERT INTO results(run,sku,target,before,after,version,status)
                           SELECT ?,sku,warehouse,market,market,version,
                                  CASE WHEN warehouse=market THEN 'unchanged' ELSE 'pending' END FROM stock""", (run,))
+            if self.history_limit is not None:
+                cutoff = db.execute("SELECT id FROM runs ORDER BY id DESC LIMIT 1 OFFSET ?",
+                                    (self.history_limit - 1,)).fetchone()
+                if cutoff is not None:
+                    for statement in ("DELETE FROM applied WHERE run<?", "DELETE FROM results WHERE run<?",
+                                      "DELETE FROM runs WHERE id<?"):
+                        db.execute(statement, (cutoff[0],))
             return run
 
     def set_warehouse(self, sku, quantity):

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: stocksync-demo
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m stocksync --public
+    healthCheckPath: /healthz

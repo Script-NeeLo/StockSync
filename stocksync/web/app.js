@@ -57,7 +57,7 @@ async function api(path, body) {
   const options = body === undefined ? undefined : {
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
   };
-  const response = await fetch(path, options);
+  const response = await fetch(path, path === "/api/state" ? {headers: {"X-StockSync": "1"}} : options);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
   return data;
@@ -213,6 +213,8 @@ function fullHistory() {
 
 function render() {
   if (!state) return;
+  q("#workspace-name").textContent = state.public ? "Публичный демостенд" : "Локальный демостенд";
+  q("#workspace-detail").textContent = state.public ? "Данные вашей сессии" : "Вымышленные данные";
   const active = document.activeElement;
   const focus = ["query", "filter", "automatic"].includes(active.id) ? active.id : null;
   const selection = focus === "query" ? [active.selectionStart, active.selectionEnd] : null;

@@ -111,6 +111,18 @@ class Engine:
         with self.control:
             return max(0, round(self.deadline - self.clock())) if self.automatic else None
 
+    def tick(self):
+        with self.control:
+            if self.closed or not self.automatic or self.deadline > self.clock():
+                return
+            self.deadline = self.clock() + self.interval
+        try:
+            self.run("timer")
+        except Busy:
+            pass
+        except Exception:
+            logging.exception("Ошибка автоматического прохода")
+
     def schedule(self):
         while True:
             with self.control:
@@ -120,13 +132,7 @@ class Engine:
                 if not self.automatic or remaining > 0:
                     self.control.wait(max(0, remaining) if self.automatic else None)
                     continue
-                self.deadline = self.clock() + self.interval
-            try:
-                self.run("timer")
-            except Busy:
-                pass
-            except Exception:
-                logging.exception("Ошибка автоматического прохода")
+            self.tick()
 
     def stop(self):
         with self.control:
